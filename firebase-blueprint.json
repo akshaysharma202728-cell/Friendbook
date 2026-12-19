@@ -1,0 +1,528 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile (Public)",
+      "description": "Public social profile information with no PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "username": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "location": { "type": "string", "maxLength": 100 },
+        "education": { "type": "string", "maxLength": 120 },
+        "work": { "type": "string", "maxLength": 120 },
+        "relationshipStatus": { "type": "string", "maxLength": 40 },
+        "avatarUrl": { "type": "string", "maxLength": 180000 },
+        "coverUrl": { "type": "string", "maxLength": 240000 },
+        "isPrivate": { "type": "boolean" },
+        "isOnline": { "type": "boolean" },
+        "twoFactorEnabled": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "banned"] },
+        "friendsCount": { "type": "number" },
+        "followersCount": { "type": "number" },
+        "followingCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "username", "role", "status", "isPrivate", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "User Private Info",
+      "description": "Isolated PII document accessible only to the owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "privacyFeedDefault": { "type": "string", "enum": ["public", "friends", "private"] },
+        "storyPrivacy": { "type": "string", "enum": ["public", "friends"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "FriendEdge": {
+      "title": "Friend Edge",
+      "description": "Represents an accepted friendship link.",
+      "type": "object",
+      "properties": {
+        "friendUid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "avatarUrl": { "type": "string", "maxLength": 180000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["friendUid", "displayName", "createdAt"]
+    },
+    "BlockedUser": {
+      "title": "Blocked User",
+      "description": "Represents a blocked account.",
+      "type": "object",
+      "properties": {
+        "blockedUid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockedUid", "displayName", "createdAt"]
+    },
+    "SavedPost": {
+      "title": "Saved Post",
+      "description": "Bookmark reference to a post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128 },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "savedAt"]
+    },
+    "FollowingEdge": {
+      "title": "Following Edge",
+      "description": "Represents following a user or page.",
+      "type": "object",
+      "properties": {
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["user", "page"] },
+        "targetName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetId", "targetType", "targetName", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "Friend Request",
+      "description": "Pending, accepted, or rejected friend request.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "maxLength": 128 },
+        "toUid": { "type": "string", "maxLength": 128 },
+        "fromName": { "type": "string", "maxLength": 80 },
+        "fromAvatar": { "type": "string", "maxLength": 180000 },
+        "toName": { "type": "string", "maxLength": 80 },
+        "toAvatar": { "type": "string", "maxLength": 180000 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "toUid", "fromName", "toName", "status", "createdAt", "updatedAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "News feed, group, or page post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorAvatar": { "type": "string", "maxLength": 180000 },
+        "content": { "type": "string", "maxLength": 5000 },
+        "mediaUrl": { "type": "string", "maxLength": 240000 },
+        "mediaType": { "type": "string", "enum": ["none", "image", "video"] },
+        "visibility": { "type": "string", "enum": ["public", "friends", "private"] },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "groupName": { "type": "string", "maxLength": 100 },
+        "pageId": { "type": "string", "maxLength": 128 },
+        "pageName": { "type": "string", "maxLength": 100 },
+        "isAnnouncement": { "type": "boolean" },
+        "hashtags": { "type": "array" },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "sharesCount": { "type": "number" },
+        "sharedFromPostId": { "type": "string", "maxLength": 128 },
+        "sharedFromAuthorName": { "type": "string", "maxLength": 80 },
+        "sharedFromContent": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "content", "mediaType", "visibility", "likesCount", "commentsCount", "sharesCount", "createdAt", "updatedAt"]
+    },
+    "Reaction": {
+      "title": "Post Reaction",
+      "description": "User reaction on a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 80 },
+        "type": { "type": "string", "enum": ["like", "love", "haha", "wow", "sad", "angry"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "type", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment or threaded reply on a post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorAvatar": { "type": "string", "maxLength": 180000 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "parentCommentId": { "type": "string", "maxLength": 128 },
+        "likesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "content", "likesCount", "createdAt", "updatedAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "24-hour ephemeral story.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorAvatar": { "type": "string", "maxLength": 180000 },
+        "mediaUrl": { "type": "string", "maxLength": 240000 },
+        "mediaType": { "type": "string", "enum": ["image", "video", "text"] },
+        "caption": { "type": "string", "maxLength": 300 },
+        "bgColor": { "type": "string", "maxLength": 40 },
+        "visibility": { "type": "string", "enum": ["public", "friends"] },
+        "reactionsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "mediaType", "visibility", "reactionsCount", "createdAt", "expiresAt"]
+    },
+    "StoryReaction": {
+      "title": "Story Reaction",
+      "description": "Emoji reaction on a story.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 80 },
+        "emoji": { "type": "string", "maxLength": 12 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "emoji", "createdAt"]
+    },
+    "StoryReply": {
+      "title": "Story Reply",
+      "description": "Reply sent on a story.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "content", "createdAt"]
+    },
+    "Reel": {
+      "title": "Reel",
+      "description": "Short vertical video reel.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorAvatar": { "type": "string", "maxLength": 180000 },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "thumbnailUrl": { "type": "string", "maxLength": 240000 },
+        "caption": { "type": "string", "maxLength": 500 },
+        "hashtags": { "type": "array" },
+        "visibility": { "type": "string", "enum": ["public", "friends"] },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "sharesCount": { "type": "number" },
+        "savesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "caption", "visibility", "likesCount", "commentsCount", "sharesCount", "savesCount", "createdAt"]
+    },
+    "ReelLike": {
+      "title": "Reel Like",
+      "description": "Like on a reel.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "ReelSave": {
+      "title": "Reel Save",
+      "description": "Bookmark on a reel.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "ReelComment": {
+      "title": "Reel Comment",
+      "description": "Comment on a reel.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorAvatar": { "type": "string", "maxLength": 180000 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "content", "createdAt"]
+    },
+    "Group": {
+      "title": "Group",
+      "description": "Public or private community group.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "maxLength": 40 },
+        "coverUrl": { "type": "string", "maxLength": 240000 },
+        "privacy": { "type": "string", "enum": ["public", "private"] },
+        "creatorId": { "type": "string", "maxLength": 128 },
+        "membersCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "category", "privacy", "creatorId", "membersCount", "createdAt", "updatedAt"]
+    },
+    "GroupMember": {
+      "title": "Group Member",
+      "description": "Group membership and role.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 80 },
+        "userAvatar": { "type": "string", "maxLength": 180000 },
+        "role": { "type": "string", "enum": ["admin", "moderator", "member"] },
+        "status": { "type": "string", "enum": ["approved", "pending"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "role", "status", "joinedAt"]
+    },
+    "Page": {
+      "title": "Page",
+      "description": "Business or community page.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 600 },
+        "avatarUrl": { "type": "string", "maxLength": 180000 },
+        "coverUrl": { "type": "string", "maxLength": 240000 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "followersCount": { "type": "number" },
+        "viewsCount": { "type": "number" },
+        "engagementCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "description", "ownerId", "status", "followersCount", "viewsCount", "engagementCount", "createdAt", "updatedAt"]
+    },
+    "PageFollower": {
+      "title": "Page Follower",
+      "description": "Follower edge on a page.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 80 },
+        "followedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "followedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "One-to-one or group real-time chat thread.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["direct", "group"] },
+        "name": { "type": "string", "maxLength": 80 },
+        "participantIds": { "type": "array" },
+        "participantLabels": { "type": "object" },
+        "lastMessage": { "type": "string", "maxLength": 300 },
+        "lastSenderId": { "type": "string", "maxLength": 128 },
+        "typingUserIds": { "type": "array" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "participantIds", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 80 },
+        "senderAvatar": { "type": "string", "maxLength": 180000 },
+        "type": { "type": "string", "enum": ["text", "image", "video", "document", "voice", "sticker"] },
+        "content": { "type": "string", "maxLength": 3000 },
+        "mediaUrl": { "type": "string", "maxLength": 240000 },
+        "fileName": { "type": "string", "maxLength": 120 },
+        "durationSec": { "type": "number" },
+        "reactionEmoji": { "type": "string", "maxLength": 16 },
+        "readByIds": { "type": "array" },
+        "deleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "type", "content", "deleted", "readByIds", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Real-time user notification.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 80 },
+        "senderAvatar": { "type": "string", "maxLength": 180000 },
+        "type": { "type": "string", "enum": ["friend_request", "friend_accept", "reaction", "comment", "reply", "message", "mention", "group", "page", "share", "story_reply"] },
+        "message": { "type": "string", "maxLength": 280 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "maxLength": 40 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "senderId", "senderName", "type", "message", "read", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Moderation report filed by a user.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "maxLength": 128 },
+        "reporterName": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "enum": ["user", "post", "comment", "group", "page", "reel"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 100 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reporterName", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Trusted admin role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "assignedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "assignedAt"]
+    },
+    "AppMeta": {
+      "title": "App Meta",
+      "description": "Tracks one-time sample community initialization.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededBy": { "type": "string", "maxLength": 128 },
+        "seededAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "seededBy", "seededAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public user profiles (PII isolated)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private PII and account settings."
+    },
+    "/users/{userId}/friends/{friendUid}": {
+      "schema": { "$ref": "#/entities/FriendEdge" },
+      "description": "User's friends subcollection."
+    },
+    "/users/{userId}/blocked/{blockedUid}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "User's blocked list."
+    },
+    "/users/{userId}/savedPosts/{postId}": {
+      "schema": { "$ref": "#/entities/SavedPost" },
+      "description": "User's saved post bookmarks."
+    },
+    "/users/{userId}/following/{targetId}": {
+      "schema": { "$ref": "#/entities/FollowingEdge" },
+      "description": "Followed users and pages."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend request workflow."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "News feed, group, and page posts."
+    },
+    "/posts/{postId}/reactions/{userId}": {
+      "schema": { "$ref": "#/entities/Reaction" },
+      "description": "Post reactions."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Post comments and replies."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "24-hour stories."
+    },
+    "/stories/{storyId}/reactions/{userId}": {
+      "schema": { "$ref": "#/entities/StoryReaction" },
+      "description": "Story reactions."
+    },
+    "/stories/{storyId}/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/StoryReply" },
+      "description": "Story replies."
+    },
+    "/reels/{reelId}": {
+      "schema": { "$ref": "#/entities/Reel" },
+      "description": "Short vertical reels."
+    },
+    "/reels/{reelId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/ReelLike" },
+      "description": "Reel likes."
+    },
+    "/reels/{reelId}/saves/{userId}": {
+      "schema": { "$ref": "#/entities/ReelSave" },
+      "description": "Reel saves."
+    },
+    "/reels/{reelId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/ReelComment" },
+      "description": "Reel comments."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/Group" },
+      "description": "Community groups."
+    },
+    "/groups/{groupId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Group members and moderation roles."
+    },
+    "/pages/{pageId}": {
+      "schema": { "$ref": "#/entities/Page" },
+      "description": "Business and community pages."
+    },
+    "/pages/{pageId}/followers/{userId}": {
+      "schema": { "$ref": "#/entities/PageFollower" },
+      "description": "Page followers."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Real-time chat conversations."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Real-time chat messages."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Real-time user notifications."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Moderation reports."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role assignment records."
+    },
+    "/appMeta/{docId}": {
+      "schema": { "$ref": "#/entities/AppMeta" },
+      "description": "Application metadata sentinel."
+    }
+  }
+}

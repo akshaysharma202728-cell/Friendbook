@@ -1,0 +1,6 @@
+{
+  "name": "SocialConnect",
+  "description": "A full-featured social networking platform with real-time chat, news feed, stories, reels, groups, pages, friends, notifications, search, privacy controls, and admin moderation.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": []
+}
